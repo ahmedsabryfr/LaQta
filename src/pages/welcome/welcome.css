@@ -1,0 +1,75 @@
+/* Welcome page: page background before React mounts, the hero texture and the load motion.
+   Colours elsewhere are Tailwind utilities with `dark:` variants. */
+
+html {
+  color-scheme: light dark;
+  background-color: #f7f7fb;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) {
+    background-color: #0b0c15;
+  }
+}
+
+html[data-theme='dark'] {
+  background-color: #0b0c15;
+}
+
+/* Faint dot grid behind the hero, faded out towards the edges. */
+.wl-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgb(15 23 42 / 0.1) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 75% 90% at 25% 10%, #000 25%, transparent 75%);
+}
+
+.dark .wl-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.08) 1px, transparent 0);
+}
+
+/* The capture marquee around the headline is drawn once, like dragging out a region.
+   Negative insets leave room for the corner handles and the size label outside the box. */
+@keyframes wl-marquee-draw {
+  from {
+    clip-path: inset(-3rem 100% 100% -1rem);
+  }
+  to {
+    clip-path: inset(-3rem -1rem -1rem -1rem);
+  }
+}
+
+@keyframes wl-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wl-marquee {
+  animation: wl-marquee-draw 650ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+}
+
+.wl-marquee-label {
+  animation: wl-fade-up 280ms ease-out 750ms both;
+}
+
+.wl-reveal {
+  animation: wl-fade-up 480ms ease-out both;
+  animation-delay: var(--wl-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-marquee,
+  .wl-marquee-label,
+  .wl-reveal {
+    animation: none;
+  }
+}
+
+#main {
+  scroll-margin-top: 1rem;
+}

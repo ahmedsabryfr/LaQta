@@ -1,0 +1,25 @@
+node_modules/
+dist/
+package-lock.json
+.parcel-cache/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.zip
+
+# Local coding-agent and editor configuration
+.agent/
+.agents/
+.codex*
+.impeccable.md
+SKILL.md
+skills-lock.json
+.vscode/
+
+# Local private-history backups
+.private-archive/

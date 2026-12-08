@@ -1,0 +1,69 @@
+# Message protocol
+
+Every message exchanged inside LaQta is `{ type: <wire value>, ...payload }`. The `type` values are defined once in [`src/shared/messageTypes.ts`](../../src/shared/messageTypes.ts) as `BackgroundMessageType` and `ContentMessageType`; never write string literals at call sites. Payload shapes are in [`src/types/messages.ts`](../../src/types/messages.ts).
+
+Settings synchronisation uses its own constants (`laqta-settings-read`, `laqta-settings-mutate`) in [`src/shared/settings/messages.ts`](../../src/shared/settings/messages.ts) and is handled by `settingsCoordinator.ts`.
+
+Messages that start captures or selection flows are rejected unless the sender is an extension page; see `PRIVILEGED_MESSAGE_TYPES` in [`src/background/messages.ts`](../../src/background/messages.ts).
+
+## Background messages (`BackgroundMessageType`)
+
+Dispatched by `registerMessageHandlers` in `src/background/messages.ts` (sender validation plus lookup); the per-message handlers live in `src/background/message-handlers/` (`capture.ts`, `selection.ts`, `state.ts`).
+
+| Constant                             | Wire value                            | Sender                                                                          | Purpose                                                                                                              |
+| ------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `CaptureBreakpoints`                 | `capture/breakpoints`                 | popup (`useCaptureActions`, `FrameworkBreakpoints`)                             | Capture every configured breakpoint of the page (captureAll).                                                        |
+| `CaptureFullPageSequential`          | `capture/fullPageSequential`          | popup (`useCaptureActions`)                                                     | Capture the full page with the debugger-based sequential scroll-and-stitch strategy (High Quality Full Page).        |
+| `CaptureFullPageNative`              | `capture/fullPageNative`              | popup (`useCaptureActions`)                                                     | Capture the full page by scrolling and stitching `chrome.tabs.captureVisibleTab` tiles (no debugger).                |
+| `CaptureFullPageBreakpoints`         | `capture/fullPageBreakpoints`         | popup (`FrameworkBreakpoints`, `useCaptureActions`)                             | High-quality full-page capture at every breakpoint width.                                                            |
+| `CaptureFullPageBreakpointsStandard` | `capture/fullPageBreakpointsStandard` | popup (`FrameworkBreakpoints`, `useCaptureActions`)                             | Standard (non-debugger) full-page capture per breakpoint; always answers with an error asking for high-quality mode. |
+| `CaptureViewport`                    | `capture/viewport`                    | popup (`useCaptureActions`)                                                     | Capture only the currently visible viewport.                                                                         |
+| `CaptureElement`                     | `capture/element`                     | popup (`useCaptureActions`)                                                     | Let the user pick an element on the page, then capture it.                                                           |
+| `CaptureRegion`                      | `capture/region`                      | popup (`useCaptureActions`)                                                     | Let the user draw or re-edit a region on the page, then capture it.                                                  |
+| `CancelCapture`                      | `capture/cancel`                      | popup (`useCaptureActions`), content script (Escape key, `content/messages.ts`) | Cancel the active capture operation of a tab (also sent by the content script on Escape).                            |
+| `CaptureProgress`                    | `capture/progress`                    | background (`captureProgress.ts`)                                               | Broadcast to extension pages with tile progress of a running capture (the background handler ignores it).            |
+| `SelectAndCaptureSection`            | `section/selectAndCapture`            | popup (`FrameworkBreakpoints`, `useCaptureActions`)                             | Let the user pick a section element, then capture it at every breakpoint.                                            |
+| `SelectSection`                      | `section/select`                      | none in `src/` today                                                            | Let the user pick a section element and return its id and selector.                                                  |
+| `CaptureSectionBreakpoints`          | `section/captureBreakpoints`          | none in `src/` today (also used as an operation name)                           | Capture an already-marked section at every breakpoint.                                                               |
+| `GetCapturingState`                  | `state/getCapturing`                  | popup (`uiStore.initializeCaptureState`)                                        | Ask whether any tab currently has an active capture operation.                                                       |
+
+## Content messages (`ContentMessageType`)
+
+Sent with `chrome.tabs.sendMessage` (via `sendTabMessageWithTimeout`) and dispatched by the single listener in `registerMessageHandlers` (`src/content/messages.ts`) to the typed handler map in [`src/content/message-handlers/`](../../src/content/message-handlers) (one handler per type; TypeScript fails the build if a type has none). Unknown types get an `INVALID_MESSAGE` error response, and the listener always keeps the response channel open.
+
+| Constant                 | Wire value                       | Sender                                                                                                               | Purpose                                                                                           |
+| ------------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `Flash`                  | `content/flash`                  | none in `src/` today                                                                                                 | Flash the screen as capture feedback.                                                             |
+| `ScrollDown`             | `content/scrollDown`             | none in `src/` today                                                                                                 | Scroll down by `amount` px, optionally converting sticky elements first.                          |
+| `ScrollUp`               | `content/scrollUp`               | popup (`useCaptureActions`)                                                                                          | Scroll up by `amount` px, optionally converting sticky elements first.                            |
+| `ScrollToTop`            | `content/scrollToTop`            | popup (`useCaptureActions`)                                                                                          | Scroll to the top of the page, optionally converting sticky elements first.                       |
+| `ScrollToBottom`         | `content/scrollToBottom`         | popup (`useCaptureActions`)                                                                                          | Scroll to the bottom of the page, optionally converting sticky elements first.                    |
+| `ConvertStickyElements`  | `content/convertSticky`          | background (`flows/fullPage.ts`, `flows/fullPageBreakpoints.ts`, `sequentialCapture.ts`, `nativeFullPageCapture.ts`) | Convert fixed/sticky elements to absolute positioning so they do not repeat in stitched captures. |
+| `RestoreStickyElements`  | `content/restoreSticky`          | background (`flows/fullPage.ts`, `flows/fullPageBreakpoints.ts`, `sequentialCapture.ts`, `nativeFullPageCapture.ts`) | Restore every element changed by ConvertStickyElements (plus an explicit list).                   |
+| `ClearSelectionOverlays` | `content/clearSelectionOverlays` | background (`selection.ts`)                                                                                          | Remove any selection overlays from the page.                                                      |
+| `GetScrollPosition`      | `content/getScrollPosition`      | popup (`useCaptureActions`)                                                                                          | Return the current window scroll position.                                                        |
+| `GetVisibleElements`     | `content/getVisibleElements`     | background (`flows/breakpoints.ts`)                                                                                  | Return the elements currently visible in the viewport.                                            |
+| `ScrollToFirstVisible`   | `content/scrollToFirstVisible`   | background (`flows/breakpoints.ts`)                                                                                  | Scroll so the first element of a previously recorded list is visible.                             |
+| `ShowToast`              | `content/showToast`              | background (`notifications.ts`)                                                                                      | Show an in-page toast notification.                                                               |
+| `FindMarkedSection`      | `content/findMarkedSection`      | background (`flows/section.ts`)                                                                                      | Locate the section marked by section selection.                                                   |
+| `ScrollToMarkedSection`  | `content/scrollToMarkedSection`  | background (`flows/section.ts`)                                                                                      | Scroll the marked section into view.                                                              |
+| `ClearSectionMarker`     | `content/clearSectionMarker`     | background (`flows/section.ts`)                                                                                      | Remove the section marker from the page.                                                          |
+| `GetPageMetrics`         | `content/getPageMetrics`         | none in `src/` today (also exposed on `window.__laqtaContent`)                                                       | Return page and viewport dimensions.                                                              |
+| `GetHeaderInfo`          | `content/getHeaderInfo`          | none in `src/` today (also exposed on `window.__laqtaContent`)                                                       | Return info about the detected fixed header.                                                      |
+| `SelectSectionElement`   | `content/selectSectionElement`   | background (`selection.ts`)                                                                                          | Start the interactive section picker and resolve with the chosen section.                         |
+| `SelectElementRect`      | `content/selectElementRect`      | background (`selection.ts`)                                                                                          | Start the interactive element picker and resolve with its rect.                                   |
+| `SelectAreaRect`         | `content/selectAreaRect`         | background (`selection.ts`)                                                                                          | Start the interactive area picker and resolve with the drawn rect.                                |
+| `EditRegion`             | `content/editRegion`             | background (`selection.ts`)                                                                                          | Open the region editor for an existing rect and resolve with the edited rect and chosen action.   |
+
+## Content script globals
+
+- `window.__laqtaContentInjected` (boolean): guard that stops the content script from initialising twice on the same page (`src/content/index.ts`).
+- `window.__laqtaContent`: helper functions (`getHeaderInfo`, `scrollToTop`, `getPageMetrics`, `getVisibleElements`, `scrollToFirstVisible`, `scrollDown`, `scrollUp`, `scrollToBottom`, `scrollDownWithSticky`, `scrollUpWithSticky`, `convertStickyElements`, `restoreConvertedElements`, `clearMarkedSection`, `findMarkedSection`, `scrollToMarkedSection`, `showToast`, `selectSectionElement`, `selectElementRect`, `selectAreaRect`, `editSelectedRegion`, `lastHeader`) exposed for direct script access (`exposeUtilities` in `src/content/messages.ts`).
+- `window.__laqtaStitch`: canvas state used while stitching tiles in the page (`src/background/capture/stitching.ts`).
+
+## Adding a message
+
+1. Add an entry with a doc comment to the right object in `src/shared/messageTypes.ts`.
+2. Add its payload to `BackgroundMessage` or `ContentMessage` in `src/types/messages.ts`.
+3. Handle it by adding an entry to a handler map in `src/background/message-handlers/` (or `src/content/message-handlers/` for content messages); add it to `PRIVILEGED_MESSAGE_TYPES` if it starts privileged work.
+4. Add a row to this table.

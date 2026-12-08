@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    timeout-minutes: 20
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify and check
+        run: |
+          pnpm release:verify
+          pnpm check
+
+      # The store build is made here only to prove it has no `key` and no GitHub-only code.
+      # chrome-upload.yml builds and uploads the store package; nothing from this step ships.
+      - name: Verify the Chrome Web Store build
+        run: |
+          pnpm build
+          pnpm release:verify --dist --channel=store
+
+      - name: Build the GitHub build
+        run: |
+          pnpm build:github
+          pnpm release:verify --dist --channel=github
+
+      - name: Package extension
+        working-directory: dist
+        run: zip -q -r "../laqta-extension-${GITHUB_REF_NAME}.zip" .
+
+      # The same zip under a fixed name, so /releases/latest/download/laqta-extension.zip always
+      # works. The update check looks for the versioned name, so keep both.
+      - name: Add the fixed-name copy
+        run: cp "laqta-extension-${GITHUB_REF_NAME}.zip" laqta-extension.zip
+
+      - name: Create checksum
+        run: sha256sum "laqta-extension-${GITHUB_REF_NAME}.zip" laqta-extension.zip > "laqta-extension-${GITHUB_REF_NAME}.zip.sha256"
+
+      - name: Attest extension archive
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            laqta-extension-${{ github.ref_name }}.zip
+            laqta-extension.zip
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "${GITHUB_REF_NAME}"
+          "laqta-extension-${GITHUB_REF_NAME}.zip"
+          laqta-extension.zip
+          "laqta-extension-${GITHUB_REF_NAME}.zip.sha256"
+          --verify-tag
+          --generate-notes
+          --title "LaQta ${GITHUB_REF_NAME}"

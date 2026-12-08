@@ -1,0 +1,100 @@
+{
+  "name": "laqta",
+  "version": "2.2.0",
+  "description": "Chrome extension for capturing, annotating and exporting screenshots.",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsabryfr/LaQta.git"
+  },
+  "homepage": "https://github.com/ahmedsabryfr/LaQta#readme",
+  "bugs": {
+    "url": "https://github.com/ahmedsabryfr/LaQta/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "targets": {
+    "default": {
+      "context": "browser"
+    }
+  },
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "start": "parcel watch public/manifest.json public/welcome.html public/release-notes.html --host localhost --config @parcel/config-webextension",
+    "dev": "parcel index.html",
+    "build": "node scripts/clean-dist.mjs && cross-env NODE_ENV=production LAQTA_CHANNEL=store parcel build public/manifest.json public/welcome.html public/release-notes.html --config @parcel/config-webextension --no-source-maps --no-cache && node scripts/copy-legal-files.mjs",
+    "build:github": "node scripts/clean-dist.mjs && cross-env NODE_ENV=production LAQTA_CHANNEL=github parcel build public/manifest.json public/welcome.html public/release-notes.html public/update.html --config @parcel/config-webextension --no-source-maps --no-cache && node scripts/copy-legal-files.mjs && node scripts/apply-github-channel.mjs && node scripts/write-file-list.mjs",
+    "build:dev": "parcel build index.html",
+    "test": "vitest run && node --test tests/*.test.mjs",
+    "icons:build": "node scripts/generate-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "typecheck:watch": "tsc --noEmit --watch",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "release:verify": "node scripts/verify-release.mjs",
+    "changelog": "node scripts/generate-changelog.mjs",
+    "notices": "node scripts/generate-third-party-notices.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@iconify/react": "^6.0.2",
+    "canvas-confetti": "^1.9.4",
+    "konva": "^9.3.20",
+    "lucide-react": "^0.563.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-konva": "^19.0.10",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@eslint/js": "^9.39.5",
+    "@iconify-json/line-md": "^1.2.11",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify/utils": "^3.1.7",
+    "@parcel/config-webextension": "^2.16.4",
+    "@parcel/transformer-js": "^2.16.4",
+    "@parcel/transformer-react-refresh-wrap": "^2.16.4",
+    "@parcel/transformer-typescript-tsc": "^2.16.4",
+    "@tailwindcss/postcss": "^4.1.16",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/chrome": "^0.0.277",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitest/coverage-v8": "^5.0.5",
+    "babel-plugin-transform-remove-console": "^6.9.4",
+    "cross-env": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6.2.9",
+    "globals": "^17.13.0",
+    "parcel": "^2.16.4",
+    "postcss": "^8.5.32",
+    "prettier": "^3.9.10",
+    "tailwindcss": "^4.1.16",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.0.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "browserslist": "^4.29.5",
+      "@typescript-eslint/typescript-estree>minimatch": "^11.0.1",
+      "source-map-js": "^1.2.2"
+    },
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "esbuild",
+      "lmdb",
+      "msgpackr-extract"
+    ]
+  }
+}
