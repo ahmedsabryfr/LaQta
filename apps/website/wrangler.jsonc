@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "laqta-website",
+  "compatibility_date": "2026-12-01",
+  // No per-version preview URLs.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Static site: Astro writes everything to dist/. Unknown paths get dist/404.html with a 404 status.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash"
+  }
+}

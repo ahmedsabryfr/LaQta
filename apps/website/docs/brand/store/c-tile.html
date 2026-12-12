@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>c-tile</title>
+<style>:root{--w:440px;--h:280px}
+@font-face{font-family:S;font-weight:400 900;src:url(../../../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2)}
+@font-face{font-family:M;font-weight:500;src:url(../../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden;background:#08090b;color:#f2f3f5;font-family:S,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:var(--w);height:var(--h);overflow:hidden}
+.abs{position:absolute}
+.m{font-family:M,monospace;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.dim{color:#9096a3} .cy{color:#3fd4ff}
+.gr{background:linear-gradient(90deg,#3fd4ff,#8a5cff 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{display:flex;align-items:center;font-weight:750;letter-spacing:-.03em}
+.brand img{display:block}
+h1{font-weight:800;letter-spacing:-.045em;line-height:.98}
+.stage{background:radial-gradient(520px 520px at 0% 0%,rgba(13,108,143,.45),transparent 70%),radial-gradient(520px 520px at 30% 120%,rgba(75,42,168,.4),transparent 70%),#08090b}
+.shot{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14)}
+.shot img{display:block;width:100%}
+.shade{position:absolute;inset:0}
+.loupe{position:absolute;border-radius:50%;overflow:hidden;background-repeat:no-repeat;
+  box-shadow:0 0 0 var(--ring) #f2f3f5,0 0 0 calc(var(--ring) + 2px) rgba(8,9,11,.5),0 24px 60px rgba(0,0,0,.55),0 0 80px rgba(63,212,255,.35)}
+.zoomtag{position:absolute;transform:translate(-50%,-50%);font-family:M,monospace;font-weight:500;border-radius:99px;background:#3fd4ff;color:#08090b;white-space:nowrap}
+</style></head>
+<body><div class="stage">
+<div class="shot" style="left:80px;top:24px;width:560px;border-radius:10px"><img src="../../../public/media/hero/overview-full.webp" alt=""></div>
+<div class="shade" style="background:linear-gradient(90deg,#08090b 22%,rgba(8,9,11,.82) 38%,rgba(8,9,11,0) 58%)"></div>
+<div class="loupe" style="left:226.8px;top:63.8px;width:176px;height:176px;--ring:3px;
+background-image:url(../../../public/media/hero/overview-t2.webp);background-size:1024.0px 576.0px;background-position:-432.0px -196.8px"></div>
+<div class="zoomtag" style="left:314.8px;top:242.8px;font-size:10px;padding:4px 9px">7× · sharp</div>
+<div class="abs" style="left:22px;top:20px"><div class="brand" style="font-size:18px;gap:8px"><img src="../../../public/icon256.png" width="28" height="28" alt="">LaQta</div></div>
+<h1 class="abs" style="left:21px;top:176px;font-size:32px;line-height:1">Zoom in.<br><span class="gr">Still sharp.</span></h1>
+</div></body></html>

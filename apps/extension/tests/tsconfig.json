@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["../src/*"]
+    },
+    "types": ["node", "chrome", "react", "react-dom"]
+  },
+  "include": ["**/*.ts", "../src/**/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

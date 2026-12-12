@@ -1,0 +1,8 @@
+# Each app checks its own files: `pnpm --filter laqta format:check` covers apps/extension.
+# apps/website follows its own style and is not formatted with Prettier.
+apps
+.claude
+.agent
+node_modules
+pnpm-lock.yaml
+THIRD_PARTY_NOTICES.md

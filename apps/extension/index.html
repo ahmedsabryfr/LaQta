@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaQta — High-Quality Website Screenshots</title>
+    <!-- Critical inline styles to prevent FOUC (Flash of Unstyled Content) -->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 500px;
+        background-color: #f8fafc;
+        font-family:
+          'Poppins',
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: #0f172a;
+        }
+
+        .skeleton-shell {
+          background-color: #0f172a !important;
+          color: #f8fafc !important;
+        }
+
+        .skeleton-box {
+          background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%) !important;
+        }
+
+        .skeleton-title {
+          background: #1e293b !important;
+        }
+
+        .skeleton-subtitle {
+          background: #1e293b !important;
+        }
+
+        .skeleton-btn {
+          background: #1e293b !important;
+          border-color: #334155 !important;
+        }
+
+        .skeleton-tab {
+          background: #1e293b !important;
+        }
+      }
+
+      #root {
+        width: 500px;
+        background-color: inherit;
+      }
+
+      /* Skeleton UI */
+      .skeleton-shell {
+        width: 500px;
+        padding: 16px;
+        background-color: #f8fafc;
+        color: #1e293b;
+      }
+
+      .skeleton-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+      }
+
+      .skeleton-title {
+        height: 32px;
+        width: 120px;
+        background: #e2e8f0;
+        border-radius: 6px;
+      }
+
+      .skeleton-subtitle {
+        height: 14px;
+        width: 100px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        margin-top: 8px;
+      }
+
+      .skeleton-quality {
+        width: 100px;
+        height: 40px;
+        background: #e2e8f0;
+        border-radius: 8px;
+      }
+
+      .skeleton-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .skeleton-tab {
+        height: 36px;
+        width: 80px;
+        background: #e2e8f0;
+        border-radius: 6px;
+      }
+
+      .skeleton-tab:last-child {
+        margin-left: auto;
+        width: 100px;
+      }
+
+      .skeleton-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .skeleton-btn {
+        height: 42px;
+        background: #e2e8f0;
+        border-radius: 8px;
+      }
+
+      .skeleton-box {
+        background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+
+        100% {
+          background-position: -200% 0;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="./public/fonts/fonts.css" />
+  </head>
+
+  <body>
+    <div id="root">
+      <!-- Skeleton placeholder - replaced by React once mounted -->
+      <div class="skeleton-shell">
+        <div class="skeleton-header">
+          <div>
+            <div class="skeleton-title skeleton-box"></div>
+            <div class="skeleton-subtitle skeleton-box"></div>
+          </div>
+          <div class="skeleton-quality skeleton-box"></div>
+        </div>
+        <div class="skeleton-tabs">
+          <div class="skeleton-tab skeleton-box"></div>
+          <div class="skeleton-tab skeleton-box"></div>
+          <div class="skeleton-tab skeleton-box"></div>
+        </div>
+        <div class="skeleton-grid">
+          <div class="skeleton-btn skeleton-box"></div>
+          <div class="skeleton-btn skeleton-box"></div>
+          <div class="skeleton-btn skeleton-box"></div>
+          <div class="skeleton-btn skeleton-box"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./src/pages/popup/main.tsx"></script>
+  </body>
+</html>

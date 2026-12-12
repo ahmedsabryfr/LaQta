@@ -1,0 +1,16 @@
+---
+import { REPO_URL } from '../data/site'
+const year = new Date().getFullYear()
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© {year} LaQta · Free and open source</span>
+    <div>
+      <a href="/changelog">Changelog</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/licenses.txt">Licenses</a>
+      <a href={REPO_URL} rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>

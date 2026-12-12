@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # One pnpm workspace with one lockfile at the root; each entry updates its own package.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      root-dependencies:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /apps/extension
+    schedule:
+      interval: weekly
+    groups:
+      extension-dependencies:
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /apps/website
+    schedule:
+      interval: weekly
+    groups:
+      website-dependencies:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

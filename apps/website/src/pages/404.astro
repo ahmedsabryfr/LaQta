@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Page not found · LaQta" description="This page does not exist.">
+  <div class="page nf">
+    <div class="wrap">
+      <span class="eb2">404</span>
+      <h1>Nothing to <em class="gr">capture here.</em></h1>
+      <p class="lede">The page you asked for doesn’t exist, or it moved.</p>
+      <div class="ctas"><a class="btn w lg" href="/">Back to LaQta</a><a class="btn g lg" href="/changelog">Changelog</a></div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    min-height: 80vh;
+  }
+  .ctas {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+</style>

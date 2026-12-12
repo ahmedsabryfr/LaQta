@@ -1,0 +1,182 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Decides which apps a change touches. The app jobs below are skipped when their app is untouched,
+  # so branch protection requires only the `ci-ok` gate at the end, not the per-app jobs.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      extension: ${{ steps.filter.outputs.extension }}
+      website: ${{ steps.filter.outputs.website }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Find changed apps
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            workspace: &workspace
+              - package.json
+              - pnpm-lock.yaml
+              - pnpm-workspace.yaml
+              - .github/workflows/ci.yml
+            extension:
+              - *workspace
+              - apps/extension/**
+              - tsconfig.json
+              - .prettierrc
+              - .prettierignore
+              - .editorconfig
+              - '*.md'
+              - LICENSE
+              - NOTICE
+              - docs/**
+              - .github/**
+            # The website bundles the extension's frame renderer and copies its changelog
+            # (apps/website/scripts/sync-extension.mjs), so changes there rebuild the site too.
+            website:
+              - *workspace
+              - apps/website/**
+              - apps/extension/src/shared/**
+              - apps/extension/src/types/**
+              - apps/extension/src/data/changelog.json
+
+  extension:
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/extension
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Enable pnpm
+        working-directory: .
+        run: corepack enable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # pnpm audits the whole workspace (both apps share one lockfile).
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level=high
+
+      - name: Verify release metadata
+        run: pnpm release:verify
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      # README, docs/, .github/ and the other files at the repository root. The step above
+      # already covered the extension, so this runs Prettier directly instead of the root script.
+      - name: Check formatting of repository files
+        working-directory: .
+        run: pnpm exec prettier --check .
+
+      - name: Type-check and test
+        run: pnpm typecheck && pnpm test && pnpm test:coverage
+
+      - name: Build extension
+        run: pnpm build
+
+      - name: Verify built extension
+        run: pnpm release:verify --dist --channel=store
+
+      - name: Upload extension build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: extension-${{ github.sha }}
+          path: apps/extension/dist
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Build and verify the GitHub build
+        run: |
+          pnpm build:github
+          pnpm release:verify --dist --channel=github
+
+  website:
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/website
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Enable pnpm
+        working-directory: .
+        run: corepack enable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Syncs the frame renderer and changelog from apps/extension, type-checks, then builds.
+      - name: Build website
+        env:
+          SITE_URL: https://laqta.org
+        run: pnpm build
+
+  # The one check branch protection requires. It runs even when an app job is skipped
+  # (a skipped job counts as passed for required checks) and fails if any job failed or was cancelled.
+  ci-ok:
+    needs: [changes, extension, website]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check job results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          EXTENSION: ${{ needs.extension.result }}
+          WEBSITE: ${{ needs.website.result }}
+        run: |
+          echo "changes:   $CHANGES"
+          echo "extension: $EXTENSION"
+          echo "website:   $WEBSITE"
+          [ "$CHANGES" = "success" ] || exit 1
+          for result in "$EXTENSION" "$WEBSITE"; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

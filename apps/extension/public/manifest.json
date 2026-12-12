@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "LaQta — High-Quality Website Screenshots",
+  "version": "2.2.0",
+  "description": "Pixel-perfect website screenshots for desktop, tablet, and mobile with crisp results and no resizing.",
+  "minimum_chrome_version": "114",
+  "permissions": ["activeTab", "downloads", "debugger", "scripting", "storage", "clipboardWrite"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_title": "Capture High-Quality Screenshot",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png",
+      "256": "icon256.png"
+    }
+  },
+  "options_ui": {
+    "page": "editor.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "region-screenshot": {
+      "suggested_key": {
+        "default": "Alt+A",
+        "mac": "MacCtrl+Command+A"
+      },
+      "description": "Take a region screenshot"
+    },
+    "viewport-screenshot": {
+      "suggested_key": {
+        "default": "Alt+V",
+        "mac": "MacCtrl+Command+V"
+      },
+      "description": "Take a viewport screenshot"
+    },
+    "element-screenshot": {
+      "suggested_key": {
+        "default": "Alt+I",
+        "mac": "MacCtrl+Command+I"
+      },
+      "description": "Take an element screenshot"
+    },
+    "fullpage-screenshot": {
+      "suggested_key": {
+        "default": "Alt+G",
+        "mac": "MacCtrl+Command+G"
+      },
+      "description": "Take a full page screenshot"
+    }
+  },
+  "background": {
+    "service_worker": "../src/background/index.ts",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["../src/content/index.ts"],
+      "run_at": "document_idle"
+    }
+  ]
+}

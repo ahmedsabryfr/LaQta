@@ -1,0 +1,14 @@
+---
+import { CHROME_STORE_URL } from '../data/site'
+interface Props { home?: boolean }
+const p = Astro.props.home ? '' : '/'
+---
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><img src="/media/icon.webp" alt="" width="28" height="28" />LaQta</a>
+  <a class="l" href={`${p}#hero`}>Quality</a>
+  <a class="l" href={`${p}#modes`}>Capture</a>
+  <a class="l" href={`${p}#studio`}>Export</a>
+  <a class="l" href={`${p}#oss`}>Open source</a>
+  <a class="cta" href={CHROME_STORE_URL} rel="noopener">Add to Chrome</a>
+</nav>

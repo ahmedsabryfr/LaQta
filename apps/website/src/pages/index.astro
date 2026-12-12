@@ -1,0 +1,325 @@
+---
+import Base from '../layouts/Base.astro'
+import '../styles/home.css'
+import { HERO_PAGES, heroImage } from '../data/hero'
+import { CHROME_STORE_URL, DEFAULT_DESCRIPTION, REPO_URL, VERSION, repoFile } from '../data/site'
+
+const title = 'LaQta: high-resolution screenshots for Chrome, free and open source'
+
+// The statement sentence, split into words so they can light up one by one. |…| marks the highlighted runs.
+const STATEMENT =
+  'Most screenshot tools copy the pixels already on your screen. LaQta asks Chrome to |draw the page again| at up to |7 times| the detail, then keeps |every one of those pixels| on your machine.'
+let hl = false
+const words = STATEMENT.split(/(\|)/)
+  .filter(Boolean)
+  .flatMap((seg) => {
+    if (seg === '|') {
+      hl = !hl
+      return []
+    }
+    return seg
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((w) => ({ w, hl }))
+  })
+
+const MODES = [
+  { name: 'Viewport', key: 'Ctrl ⇧ V', text: 'What’s on screen, drawn again at up to 7×.' },
+  { name: 'Full page', key: 'Popup', text: 'Top to bottom in one file. Sticky headers show once.' },
+  { name: 'Element', key: 'Ctrl ⇧ E', text: 'Point at a card and click. You get that card and nothing around it.' },
+  { name: 'Region', key: 'Ctrl ⇧ S', text: 'Drag a box. The edges land where you let go.' },
+  { name: 'Breakpoints', key: 'Popup', text: 'Phone, tablet and desktop from one click.' },
+]
+
+const TOOLS = [
+  ['select', 'Select', '1', '<path d="M5 3l14 8-6 2-3 6z"/>'],
+  ['rect', 'Rectangle', '2', '<rect x="4" y="6" width="16" height="12" rx="1.5"/>'],
+  ['circle', 'Circle', '3', '<circle cx="12" cy="12" r="7.5"/>'],
+  ['arrow', 'Arrow', '4', '<path d="M5 19L19 5M10 5h9v9"/>'],
+  ['text', 'Text', '5', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'],
+  ['pen', 'Pen', '6', '<path d="M4 20l4-1 11-11-3-3L5 16z"/>'],
+  ['highlighter', 'Highlight', '7', '<path d="M9 14l-3 3v3h3l3-3M9 14l7-9 3 3-7 9z"/>'],
+  ['blur', 'Blur', '8', '<path d="M4 4h5v5H4zM15 4h5v5h-5zM9.5 9.5h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z"/>'],
+  ['callout', 'Callout', '9', '<circle cx="12" cy="12" r="8"/><path d="M11 9l2-1v8"/>'],
+  ['crop', 'Crop', '0', '<path d="M7 3v14h14M3 7h14v14"/>'],
+  ['cover', 'Cover', 'X', '<rect x="4" y="7" width="16" height="10" rx="2" fill="currentColor"/>'],
+  ['spotlight', 'Spotlight', 'S', '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'],
+]
+const COLORS = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#0f172a', '#ffffff']
+
+const PERMS = [
+  ['debugger', 'redraw sharper'],
+  ['activeTab', 'only the tab you click'],
+  ['scripting', 'picker & region box'],
+  ['downloads', 'save files'],
+  ['clipboardWrite', 'copy'],
+  ['storage', 'your settings'],
+]
+
+// The files the quality comes from, linked to the repository.
+const FILES = [
+  'src/background/device.ts',
+  'src/shared/quality.ts',
+  'src/background/nativeFullPageCapture.ts',
+  'src/background/flows/fullPage.ts',
+  'src/background/sequentialCapture.ts',
+  'src/shared/canvasLimits.ts',
+  'src/background/capture/stitching.ts',
+  'src/shared/frameRenderer.ts',
+  'src/background/capture/screenshot.ts',
+  'src/background/selection.ts',
+  'src/background/debuggerSession.ts',
+  'src/background/commands.ts',
+]
+const chip = (f: string) => ({ href: repoFile(`apps/extension/${f}`), dir: f.slice(0, f.lastIndexOf('/') + 1), file: f.slice(f.lastIndexOf('/') + 1) })
+const rowA = FILES.map(chip)
+const rowB = [...FILES].reverse().map(chip)
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'LaQta',
+    alternateName: 'LaQta Super Screenshot',
+    applicationCategory: 'BrowserApplication',
+    applicationSubCategory: 'Screenshot tool',
+    operatingSystem: 'Chrome',
+    softwareVersion: VERSION,
+    description: DEFAULT_DESCRIPTION,
+    url: Astro.site?.href,
+    downloadUrl: CHROME_STORE_URL,
+    installUrl: CHROME_STORE_URL,
+    codeRepository: REPO_URL,
+    license: 'https://www.apache.org/licenses/LICENSE-2.0',
+    image: new URL('/og.png', Astro.site).href,
+    screenshot: new URL('/og.png', Astro.site).href,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      'Viewport, full-page, element and region capture at up to 7× resolution',
+      'Responsive breakpoint captures for phone, tablet and desktop',
+      'Annotation editor with spotlight, arrows, text, callouts, highlight, blur and cover',
+      'Framed exports with background presets and padding',
+      'All processing happens locally in the browser',
+    ],
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'LaQta', url: Astro.site?.href },
+]
+
+const first = HERO_PAGES[0]!
+---
+
+<Base title={title} schema={schema} preload={[heroImage(first.slug, 'typ'), heroImage(first.slug, 'full')]} home>
+  <!-- 1. HERO: the Orbit capture fills the screen; each scroll step dives into one detail -->
+  <header id="hero" aria-label="Typical screenshot compared with LaQta">
+    <div class="hpin" id="hpin">
+      <div id="hpages">
+        {
+          HERO_PAGES.map((g, i) => {
+            const sz = `width:${g.PW}px;height:${g.PH}px;`
+            // the first sample's images load straight away; the rest wait for the page to settle (data-bg)
+            const bg = (part: string) => (i === 0 ? `background-image:url(${heroImage(g.slug, part)})` : '')
+            return (
+              <div class:list={['hpage', { on: i === 0 }]} data-slug={g.slug}>
+                <div class="hlayer">
+                  <div class="himg" role="img" aria-label={`A typical ${g.tpx} pixel screenshot of ${g.name}`} style={sz + bg('typ')} data-bg={heroImage(g.slug, 'typ')} />
+                </div>
+                <div class="hlayer lq">
+                  <div class="himg" role="img" aria-label={`The same page captured by LaQta at ${g.px} pixels wide`} style={sz + bg('full')} data-bg={heroImage(g.slug, 'full')}>
+                    {g.tiles.map((r, k) => (
+                      <div class="tile" style={`left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`} data-bg={heroImage(g.slug, `t${k + 1}`)} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )
+          })
+        }
+      </div>
+      <div id="hmarks">
+        {
+          HERO_PAGES.map((g, i) =>
+            g.stops.map((_, k) => (
+              <button type="button" class="hmark" data-page={i} data-k={k + 1} aria-label={`Zoom in on detail ${k + 1} of the ${g.label} page`} style={i ? 'display:none' : ''}>
+                {k + 1}
+              </button>
+            )),
+          )
+        }
+      </div>
+      <div class="hdiv" id="hdiv" aria-hidden="true"><i>⇆</i></div>
+      <span class="htag" id="tagL" aria-hidden="true">{first.tname} · {first.tpx} px</span>
+      <span class="htag" id="tagR" aria-hidden="true"><b>LaQta</b> · {first.px} px</span>
+      <div class="hbar" id="hbar"></div>
+
+      <div class="copy" id="copy">
+        <span class="eb in"><b class="bw">LaQta</b> · free screenshots for Chrome</span>
+        <h1 class="in" style="animation-delay:.08s">Show your work. <br /><em class="gr">Every pixel of it.</em></h1>
+        <p class="in" style="animation-delay:.16s">Left is a typical screenshot. Right is LaQta. <b>From here they look the same.</b> Scroll to zoom in.</p>
+        <div class="ctas in" style="animation-delay:.24s">
+          <a class="btn w lg" href={CHROME_STORE_URL} rel="noopener">Add LaQta to Chrome</a><a class="btn g lg" href="#oss">Open source</a>
+        </div>
+        <div class="row in" style="animation-delay:.32s">
+          <span class="scroll mono">Scroll to zoom in <i /></span>
+        </div>
+      </div>
+      <div class="hud" id="hud" style="opacity:0" aria-live="polite">
+        <div class="capw"><div class="stops" id="hstops"><i /><i /><i /></div><div class="cap" id="hcap" /></div>
+        <div class="z">zoom<b id="hz">100%</b></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. STATEMENT -->
+  <section class="statement" aria-label="How LaQta works">
+    <p id="stmt">{words.map(({ w, hl }) => <><span class:list={['w', { hl }]}>{w}</span>{' '}</>)}</p>
+  </section>
+
+  <!-- 3. MODES: one camera walks through the five capture modes on a timer -->
+  <div id="modes">
+    <section id="modes1" class="m1" aria-labelledby="modes-h">
+      <div class="m1-pin">
+        <div class="m1-side">
+          <span class="eb2">Capture modes</span>
+          <h2 class="m1-h" id="modes-h">One page.<br /><em>Five ways to take it.</em></h2>
+          <ol class="m1-list" id="m1list">
+            {
+              MODES.map((m, i) => (
+                <li>
+                  <button type="button"><span class="n mono">{String(i + 1).padStart(2, '0')}</span><b>{m.name}</b><kbd>{m.key}</kbd></button>
+                  <p>{m.text}</p>
+                </li>
+              ))
+            }
+          </ol>
+          <p class="m1-cap" id="m1cap" aria-hidden="true" />
+        </div>
+        <div class="m1-stage">
+          <div class="m1-bar" aria-hidden="true"><i /><i /><i /><span class="mono">orbit.app/overview</span></div>
+          <div class="m1-view" id="m1view">
+            <div class="m1-cam" id="m1cam">
+              <img class="m1-base" src="/media/orbit/fp.webp" width="1920" height="1475" loading="lazy" decoding="async" alt="The Orbit demo dashboard, Overview page, captured full page by LaQta" />
+              <img class="m1-tile" src="/media/orbit/el.webp" style="left:1468px;top:659px;width:420px;height:270px" loading="lazy" decoding="async" alt="" />
+              <img class="m1-tile" src="/media/orbit/rg.webp" style="left:580px;top:352px;width:448px;height:252px" loading="lazy" decoding="async" alt="" />
+            </div>
+            <div class="m1-sel" id="m1sel"><span class="m1-tag mono" id="m1tag" /></div>
+            <svg class="m1-cur" id="m1cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.4-6.8L4 20z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+            <div class="m1-dev" id="m1dev">
+              <figure class="d"><img src="/media/orbit/vp.webp" loading="lazy" decoding="async" alt="Desktop breakpoint capture" /><figcaption class="mono">Desktop · 1920</figcaption></figure>
+              <figure class="t"><img src="/media/orbit/tab.webp" loading="lazy" decoding="async" alt="Tablet breakpoint capture" /><figcaption class="mono">Tablet · 820</figcaption></figure>
+              <figure class="p"><img src="/media/orbit/ph.webp" loading="lazy" decoding="async" alt="Phone breakpoint capture" /><figcaption class="mono">Phone · 390</figcaption></figure>
+            </div>
+            <div class="m1-flash" id="m1flash" />
+          </div>
+          <div class="m1-out mono" id="m1out"><span class="ok">✓ Saved</span><b id="m1name">orbit-overview.png</b><em id="m1dims">13,440 × 7,000 px</em></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4. STUDIO -->
+  <section class="sec" id="studio">
+    <div class="wrap">
+      <div class="st rv">
+        <div><span class="eb2">Export</span><h2>Frame it once.<br /><em>Every export matches.</em></h2></div>
+        <p>This preview is drawn by the extension’s own frame renderer, with its real presets. Pick a background, or mix your own in the extension, set the padding and window once, and every capture after that comes out the same way.</p>
+      </div>
+      <div class="studio rv">
+        <div class="canvas" id="canvas">
+          <canvas id="fcv" role="img" aria-label="The Orbit dashboard capture in an export frame, drawn by the extension's own frame renderer"></canvas>
+        </div>
+        <div class="dock">
+          <div class="grp"><span class="mono">Background</span><div class="sw" id="sw" role="group" aria-label="Background preset" /></div>
+          <div class="grp"><label class="mono" for="pad">Padding</label><input type="range" id="pad" min="0" max="96" step="4" value="64" /><span class="mono pv" id="padv">64 px</span></div>
+          <div class="grp"><span class="mono">Window</span><div class="seg" role="group" aria-label="Window colour"><button type="button" data-k="theme" data-v="light">Light</button><button type="button" data-k="theme" data-v="dark">Dark</button></div></div>
+          <div class="grp"><span class="mono">Style</span><div class="seg" role="group" aria-label="Window style"><button type="button" data-k="windowStyle" data-v="inset">Inset</button><button type="button" data-k="windowStyle" data-v="flat">Flat</button></div></div>
+        </div>
+      </div>
+      <p class="hint mono">PNG, JPEG or WebP · original, 1× or custom size · filename templates · copy to clipboard</p>
+    </div>
+  </section>
+
+  <!-- 5. ANNOTATE: the editor replays a session on the Orbit capture -->
+  <section class="sec" id="anno">
+    <div class="wrap">
+      <div class="st rv">
+        <div><span class="eb2">Annotate</span><h2>Point at what matters.<br /><em>Hide what doesn’t.</em></h2></div>
+        <p>The editor opens on every capture, or on any image you drop in. Spotlight, arrows, text, numbered callouts, highlight, blur and cover all run in your browser, before the file goes anywhere.</p>
+      </div>
+      <div class="a1 rv" id="a1">
+        <div class="a1-top">
+          <span class="a1-logo"><i />LaQta</span><span class="mono a1-file">orbit-overview.png</span>
+          <div class="a1-props" id="a1props" aria-hidden="true">{COLORS.map((c) => <b style={`--c:${c}`} />)}</div>
+          <span class="a1-save" id="a1save" aria-hidden="true">Save</span>
+        </div>
+        <div class="a1-body">
+          <div class="a1-tools" id="a1tools" role="group" aria-label="Replay a tool">
+            {TOOLS.map(([t, label, key, svg]) => <button type="button" data-t={t}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={svg} /><span>{label}</span><kbd>{key}</kbd></button>)}
+          </div>
+          <div class="a1-stage">
+            <div class="A anim" id="a1img">
+              <img src="/media/orbit/vp.webp" width="1920" height="1000" loading="lazy" decoding="async" alt="The Orbit dashboard overview being annotated in the LaQta editor" />
+              <canvas class="px" width="22" height="20" />
+              <svg class="ann" viewBox="0 0 1920 1000" preserveAspectRatio="none" aria-hidden="true">
+                <defs><mask id="a1-mk"><rect width="1920" height="1000" fill="#fff" /><rect x="296" y="74" width="391" height="168" rx="14" fill="#000" /></mask></defs>
+                <g class="k-spot"><rect class="dim" width="1920" height="1000" fill="rgba(2,6,23,.55)" mask="url(#a1-mk)" /><rect class="sel" x="296" y="74" width="391" height="168" rx="14" fill="none" stroke="#06b6d4" stroke-width="3.5" /></g>
+                <g class="k-hl"><rect class="hl" x="1478" y="341" width="396" height="32" rx="5" fill="#facc15" fill-opacity=".42" /></g>
+                <g class="k-blur"><rect x="438" y="756" width="264" height="244" rx="6" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 8" /></g>
+                <g class="k-cover"><rect class="cv" x="12" y="930" width="240" height="66" rx="10" fill="#0f172a" /></g>
+                <g class="k-text"><text class="tx" x="330" y="456" font-size="27" font-weight="700" fill="#ef4444" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family="Schibsted Grotesk Variable, sans-serif">Best day: Oct 10 · $23.1k</text></g>
+                <g class="k-arrow" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path class="dr" pathLength="1" d="M672 436 C 695 392, 728 398, 748 436" /><path class="dr hd" pathLength="1" d="M746 412 L 748 437 L 727 426" /></g>
+                <g class="k-call" font-family="Schibsted Grotesk Variable, sans-serif" font-weight="700" font-size="22" text-anchor="middle">
+                  <g class="co c1"><circle cx="300" cy="78" r="21" fill="#ef4444" stroke="#fff" stroke-width="3" /><text x="300" y="86" fill="#fff">1</text></g>
+                  <g class="co c2"><circle cx="884" cy="420" r="21" fill="#ef4444" stroke="#fff" stroke-width="3" /><text x="884" y="428" fill="#fff">2</text></g>
+                  <g class="co c3"><circle cx="1776" cy="828" r="21" fill="#ef4444" stroke="#fff" stroke-width="3" /><text x="1776" y="836" fill="#fff">3</text></g>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="a1-cur" id="a1cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z" fill="#fff" stroke="#0b0c0f" stroke-width="1.6" stroke-linejoin="round" /></svg></div>
+        <div class="a1-toast" id="a1toast" aria-hidden="true">✓ Saved <b>orbit-overview-annotated.png</b></div>
+      </div>
+      <p class="a1-cap" id="a1cap"><b class="mono" id="a1k">S</b><span id="a1t">Spotlight dims everything outside the box you drag.</span></p>
+    </div>
+  </section>
+
+  <!-- 6. PRIVACY -->
+  <section class="zero" aria-labelledby="zero-h">
+    <div class="big gr rv" aria-hidden="true">0</div>
+    <div class="rv">
+      <h2 id="zero-h"><span class="sr">0 </span>bytes uploaded.<br />There’s no server to upload to.</h2>
+      <p>Capturing, editing and exporting all happen in your browser. No account, no sign-up. These are the only permissions LaQta asks for, and each one has a reason. <a href="/privacy">Read the privacy policy</a>.</p>
+      <div class="perms">{PERMS.map(([p, why]) => <span><b>{p}</b> · {why}</span>)}</div>
+    </div>
+  </section>
+
+  <!-- 7. OPEN SOURCE -->
+  <section class="oss" id="oss" aria-labelledby="oss-h">
+    <h2 class="rv" id="oss-h">Read every<br /><span class="thin">line.</span></h2>
+    <p class="rv">The version in the Chrome Web Store is built from a tagged release in the public repository. These are the files the quality comes from.</p>
+    <div class="marquee">
+      <div class="mq">{[...rowA, ...rowA].map((c, i) => <a href={c.href} rel="noopener" tabindex={i >= rowA.length ? -1 : undefined} aria-hidden={i >= rowA.length ? 'true' : undefined}><b>{c.dir}</b>{c.file}</a>)}</div>
+      <div class="mq rev" aria-hidden="true">{[...rowB, ...rowB].map((c) => <a href={c.href} rel="noopener" tabindex="-1"><b>{c.dir}</b>{c.file}</a>)}</div>
+    </div>
+    <div class="ctas rv"><a class="btn w lg" href={REPO_URL} rel="noopener">View on GitHub</a><a class="btn g lg" href="/changelog">Changelog · v{VERSION}</a></div>
+  </section>
+
+  <!-- 8. FINAL -->
+  <section class="final" aria-labelledby="final-h">
+    <div class="aurora" aria-hidden="true"><i /><i /></div>
+    <div>
+      <span class="eb2 rv"><b class="bw">LaQta</b></span>
+      <h2 class="rv" id="final-h">Show your work<br /><em class="gr">properly.</em></h2>
+      <p class="rv">Free. Open source. Nothing uploaded.</p>
+      <div class="ctas rv"><a class="btn w lg" href={CHROME_STORE_URL} rel="noopener">Add LaQta to Chrome</a><a class="btn g lg" href={REPO_URL} rel="noopener">View source</a></div>
+      <p class="nm rv">LaQta (<span lang="ar" dir="rtl">لقطة</span>) is Arabic for “a snapshot”.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { HERO_PAGES } from '../data/hero'
+  import { startHome } from '../scripts/home'
+  startHome(HERO_PAGES)
+</script>

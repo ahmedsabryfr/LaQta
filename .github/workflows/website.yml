@@ -1,0 +1,63 @@
+name: Deploy website
+
+# Deployed by hand only: Actions → Deploy website → Run workflow (run it on main).
+# The alternative is `pnpm website:deploy` from a signed-in machine. CI's `website` job
+# builds the site on pull requests but never deploys it. Only main can deploy: the first step fails
+# any run started from another ref.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a second run waits for the running deploy instead of cancelling it.
+concurrency:
+  group: website-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: website
+      url: https://laqta.org
+    defaults:
+      run:
+        working-directory: apps/website
+    steps:
+      - name: Refuse to deploy from any ref but main
+        if: github.ref != 'refs/heads/main'
+        working-directory: .
+        run: |
+          echo "::error::The website deploys from main only; this run is on ${GITHUB_REF}. Re-run it with main selected."
+          exit 1
+
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Enable pnpm
+        working-directory: .
+        run: corepack enable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Syncs the frame renderer and changelog from apps/extension, type-checks, then builds.
+      - name: Build website
+        env:
+          SITE_URL: https://laqta.org
+        run: pnpm build
+
+      # Publishes dist/ to the `laqta-website` Worker (see apps/website/wrangler.jsonc).
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec wrangler deploy

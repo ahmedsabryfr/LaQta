@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro'
+import { REPO_URL, repoFile } from '../data/site'
+
+const permissions = [
+  ['activeTab', 'Works with the tab where you explicitly start a capture.'],
+  ['debugger', 'Uses Chrome’s capture and device-emulation commands during a requested high-quality capture, then detaches.'],
+  ['downloads', 'Saves an image only after you request an export or capture.'],
+  ['scripting', 'Runs the selection and capture helpers needed on the active page.'],
+  ['storage', 'Keeps preferences, capture count, and update state locally in Chrome.'],
+  ['clipboardWrite', 'Copies a requested image to your clipboard.'],
+]
+---
+
+<Base title="Privacy policy · LaQta" description="LaQta processes captures, annotations and exports locally in your browser. No accounts, no screenshot uploads, no advertising profiles. Here is what each Chrome permission is for.">
+  <article class="page">
+    <div class="wrap">
+      <span class="eb2">Privacy policy · effective 10 August 2026</span>
+      <h1>Your screenshots <em class="gr">stay yours.</em></h1>
+      <p class="lede">LaQta is built around local processing. The extension needs access to page content to capture it, but that content is not sent to LaQta or sold to anyone.</p>
+
+      <div class="grid2" style="margin-top:48px">
+        <section class="card2 full short">
+          <h3>The short version</h3>
+          <h2 style="margin-top:12px">No accounts. No screenshot uploads. No advertising profiles.</h2>
+          <p>Captures, annotations, and exports are created on your device. LaQta does not operate an analytics or telemetry service in the extension and does not receive your browsing history, captured page content, or images.</p>
+        </section>
+        <section class="card2">
+          <h2>Data the extension handles</h2>
+          <p>To provide its user-facing purpose, LaQta temporarily handles website content visible in a capture, page geometry, the active page title and URL for filenames, images you open in the editor, and the annotations you create. Processing occurs locally in your browser.</p>
+        </section>
+        <section class="card2">
+          <h2>Local storage and retention</h2>
+          <p>Preferences, capture count, default actions, and release-notes state are stored in <code>chrome.storage.local</code>. Captures are retained only where you choose to download or copy them. Remove the extension to clear its Chrome-managed local storage; delete exported files through your operating system.</p>
+        </section>
+        <section class="card2">
+          <h2>Sharing and selling</h2>
+          <p>LaQta does not sell, rent, share, or transfer captured content or browsing data. Because the extension does not transmit this information to LaQta, there is no server-side user-content database for us to disclose or delete.</p>
+        </section>
+        <section class="card2">
+          <h2>Children and sensitive content</h2>
+          <p>LaQta is a general-purpose productivity tool and is not directed to children. Avoid capturing secrets or sensitive material unless you are authorized to handle it, and protect exported images like any other local file.</p>
+        </section>
+        <section class="card2 full">
+          <h2>Why each Chrome permission exists</h2>
+          <dl class="perm-list">
+            {permissions.map(([p, why]) => <div><dt><code>{p}</code></dt><dd>{why}</dd></div>)}
+          </dl>
+        </section>
+        <section class="card2">
+          <h2>Security and open source</h2>
+          <p>LaQta’s <a href={REPO_URL} rel="noopener">source and release process</a> are published on GitHub for inspection. Please report suspected vulnerabilities privately through GitHub Security Advisories rather than posting capture details publicly.</p>
+        </section>
+        <section class="card2">
+          <h2>Changes and contact</h2>
+          <p>Material changes will be reflected on this page and, where required, disclosed in the product before new data handling begins. Ask questions in the project’s <a href={`${REPO_URL}/issues`} rel="noopener">GitHub issues</a>; the full policy is in <a href={repoFile('PRIVACY.md')} rel="noopener">PRIVACY.md</a>.</p>
+        </section>
+      </div>
+      <p class="fine">LaQta’s use of information received from Chrome APIs adheres to the Chrome Web Store User Data Policy, including its Limited Use requirements.</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .short {
+    border-color: rgba(63, 212, 255, 0.25);
+    background: linear-gradient(135deg, rgba(63, 212, 255, 0.07), rgba(138, 92, 255, 0.05));
+  }
+  .perm-list > div {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 8px 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .perm-list > div:first-child {
+    border-top: 0;
+  }
+  .fine {
+    margin-top: 40px;
+    font-size: 14px !important;
+    color: var(--faint) !important;
+  }
+  @media (max-width: 700px) {
+    .perm-list > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

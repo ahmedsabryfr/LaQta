@@ -1,0 +1,50 @@
+{
+  "name": "laqta-monorepo",
+  "private": true,
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmedsabryfr/LaQta.git"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "extension:start": "pnpm --filter laqta start",
+    "extension:build": "pnpm --filter laqta build",
+    "extension:build:github": "pnpm --filter laqta build:github",
+    "extension:check": "pnpm --filter laqta check",
+    "extension:verify": "pnpm --filter laqta release:verify",
+    "changelog": "pnpm --filter laqta changelog",
+    "notices": "pnpm --filter laqta notices",
+    "website:dev": "pnpm --filter laqta-website dev",
+    "website:build": "pnpm --filter laqta-website build",
+    "website:preview": "pnpm --filter laqta-website preview",
+    "website:typecheck": "pnpm --filter laqta-website typecheck",
+    "format": "prettier --write . && pnpm --filter laqta format",
+    "format:check": "prettier --check . && pnpm --filter laqta format:check",
+    "check": "prettier --check . && pnpm extension:check && pnpm website:typecheck",
+    "test": "pnpm --filter laqta test",
+    "lint": "pnpm --filter laqta lint",
+    "typecheck": "pnpm --filter laqta typecheck && pnpm website:typecheck",
+    "website:deploy": "pnpm --filter laqta-website run deploy"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
+  },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn": "^7.1.2",
+      "@typescript-eslint/typescript-estree>minimatch": "^11.0.12"
+    },
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "esbuild",
+      "lmdb",
+      "msgpackr-extract",
+      "workerd"
+    ]
+  }
+}

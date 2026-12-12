@@ -1,0 +1,14 @@
+// Read only by Parcel when it builds apps/extension. Parcel takes the project root to be the folder
+// with the lockfile (this one), and its JS transformer reads compiler options from the tsconfig.json
+// there; it does not follow `extends`. `target` decides how class fields compile and `jsx` the JSX
+// runtime, so both must match apps/extension/tsconfig.json (apps/extension/tests/buildConfig.test.mjs
+// checks this). Type-checking and editors use each app's own tsconfig.json. There is deliberately no
+// Babel config (it would be ignored or switch Parcel onto Babel) and lint blocks console.log, which
+// buildConfig.test.mjs also checks.
+{
+  "files": [],
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx"
+  }
+}
