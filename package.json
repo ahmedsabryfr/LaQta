@@ -31,7 +31,7 @@
     "website:deploy": "pnpm --filter laqta-website run deploy"
   },
   "devDependencies": {
-    "prettier": "^3.9.10"
+    "prettier": "^3.10.3"
   },
   "pnpm": {
     "overrides": {
