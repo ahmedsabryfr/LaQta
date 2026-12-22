@@ -16,15 +16,15 @@
     "deploy": "pnpm build && wrangler deploy"
   },
   "dependencies": {
-    "@astrojs/sitemap": "3.7.7",
-    "@fontsource-variable/schibsted-grotesk": "5.2.8",
-    "@fontsource/jetbrains-mono": "5.2.8",
-    "astro": "7.4.14"
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "esbuild": "0.28.2",
-    "typescript": "~5.9.3",
-    "wrangler": "^4.172.1"
+    "typescript": "~7.1.2",
+    "wrangler": "^4.176.0"
   }
 }
